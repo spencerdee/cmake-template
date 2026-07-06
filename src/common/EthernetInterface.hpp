@@ -2,8 +2,10 @@
 #define ethernetinterfaceh
 
 #include <stdint.h>
-#include <WinSock2.h>
 #include <stdio.h>
+
+#ifdef _WIN32
+#include <WinSock2.h>
 #include <winsock.h>
 #include <WS2tcpip.h>
 
@@ -354,5 +356,7 @@ class UDPMulticastServer {
         sockaddr_in clientAddr;
         bool serverSetup = false;
 };
+
+#endif
 
 #endif
