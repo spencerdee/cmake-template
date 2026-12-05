@@ -3,27 +3,24 @@
 
 #include <thread>
 
-class BaseClass {
-    public:
-        virtual void run() {};
-};
-
+template <class BaseClass>
 class BaseClassThread {
     public:
         BaseClassThread(BaseClass* baseClass) : baseClass(baseClass) {};
         ~BaseClassThread() {};
-        int end() {
+
+        int End() {
             thread.join();
             return 0;
         };
 
-        void start() {
-            thread = std::thread(&BaseClass::run, baseClass);
+        void Start() {
+            thread = std::thread(&BaseClass::Run, baseClass);
         };
         
     private:
         std::thread thread;
-        
-        BaseClass* baseClass;
+
+        BaseClass* baseClass = nullptr;
 };
 #endif // basethreadh

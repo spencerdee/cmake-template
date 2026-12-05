@@ -1,7 +1,8 @@
 #include "gtest/gtest.h"
 #include "EthernetInterface.hpp"
 
-TEST(TestSuiteName, TestName) {
+TEST(UDPTest, SendReceive)
+{
     UDPClient client;
     client.SetupClient(2000, "127.0.0.1");
 
@@ -41,5 +42,4 @@ TEST(TestSuiteName, TestName) {
 
     thread.join();
     printf("[Server] Thread Ended\n");
-    return 0;
 }

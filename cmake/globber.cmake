@@ -1,8 +1,8 @@
-function(globber PATTERNS)
+function(globber PATTERNS PATH)
     set(SOURCE_FILES)
     foreach(PATTERN ${PATTERNS})
         set(TEMP)
-        file(GLOB_RECURSE TEMP "${PROJECT_SOURCE_DIR}/src/${PATTERN}")
+        file(GLOB_RECURSE TEMP "${PATH}/${PATTERN}")
         list(APPEND SOURCE_FILES ${TEMP})
     endforeach(PATTERN ${PATTERNS})
 

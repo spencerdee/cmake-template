@@ -14,5 +14,20 @@ enable_testing()
 add_executable(UDPTests test/UDPTests.cpp)
 target_link_libraries(UDPTests PUBLIC GTest::gtest GTest::gtest_main ${ProjectName}-Common)
 
-# Discover and run tests
-gtest_discover_tests(UDPTests)
+add_executable(BaseClassThreadTests test/BaseClassThreadTests.cpp)
+target_link_libraries(BaseClassThreadTests PUBLIC GTest::gtest GTest::gtest_main ${ProjectName}-Common)
+
+set(ALL_TEST_LIST UDPTests BaseClassThreadTests)
+set(ALL_TEST_RUN "")
+
+foreach(TEST IN LISTS ALL_TEST_LIST)
+    gtest_discover_tests(${TEST})
+    list(APPEND ALL_TEST_RUN COMMAND $<TARGET_FILE:${TEST}>)
+endforeach()
+
+add_custom_target(${ProjectName}-Tests
+    ${ALL_TEST_RUN}
+    DEPENDS ${ALL_TEST_LIST}
+    COMMENT "Running all tests"
+    VERBATIM
+)

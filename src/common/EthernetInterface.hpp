@@ -4,6 +4,165 @@
 #include <stdint.h>
 #include <stdio.h>
 
+#ifdef __linux__
+
+#include <arpa/inet.h>
+#include <netinet/in.h>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <cerrno>
+
+class UDPClient {
+    public:
+        UDPClient() {};
+        ~UDPClient()
+        {
+            if (sockfd >= 0) {
+                close(sockfd);
+            }
+        };
+
+        void SetupClient(uint32_t port, const char* ip)
+        {
+            sockfd = socket(AF_INET, SOCK_DGRAM, 0);
+            if (sockfd < 0) {
+                printf("[Client] Error creating client socket\n");
+            }
+
+            // Configure server address
+            serverAddr.sin_family = AF_INET;
+            serverAddr.sin_port = htons(port);
+            inet_pton(AF_INET, ip, &serverAddr.sin_addr);
+        }
+
+        void KillClient()
+        {
+            if (sockfd >= 0) {
+                close(sockfd);
+                sockfd = -1;
+            }
+        }
+
+        void Send(const char* msg, size_t len)
+        {
+            if (sockfd < 0) {
+                printf("[Client] Not setup\n");
+                return;
+            }
+
+            if (sendto(sockfd, msg, len, 0, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+                printf("[Client] Error sending message: \"%s\"\n", msg);
+                close(sockfd);
+                return;
+            }
+        }
+
+        size_t Receive(char* buffer, size_t bufSize)
+        {
+            if (sockfd < 0) {
+                printf("[Client] Not setup\n");
+                return 0;
+            }
+
+            socklen_t serverAddrLen = sizeof(serverAddr);
+            int bytesReceived = recvfrom(sockfd, buffer, bufSize, 0, (sockaddr*)&serverAddr, &serverAddrLen);
+            if (bytesReceived == -1) {
+                printf("[Client] Error receiving message\n");
+            } else {
+                buffer[bytesReceived] = '\0';
+            }
+            return bytesReceived;
+        }
+
+        bool IsSetup()
+        {
+            return sockfd >= 0;
+        }
+
+    private:
+        int sockfd = -1;
+        sockaddr_in serverAddr = {};
+};
+
+class UDPServer {
+    public:
+        UDPServer() {};
+
+        ~UDPServer()
+        {
+            if (serverSockfd >= 0) {
+                close(serverSockfd);
+            }
+        };
+
+        void SetupServer(uint32_t port)
+        {
+            // Create socket
+            serverSockfd = socket(AF_INET, SOCK_DGRAM, 0);
+            if (serverSockfd == -1) {
+                printf("[Server] Error creating server socket\n");
+                return;
+            }
+
+            sockaddr_in serverAddr;
+            serverAddr.sin_family = AF_INET;
+            serverAddr.sin_port = htons(port);
+            serverAddr.sin_addr.s_addr = INADDR_ANY;
+
+            // Bind socket
+            if (bind(serverSockfd, (sockaddr*)&serverAddr, sizeof(serverAddr)) == -1) {
+                printf("[Server] Error binding server socket\n");
+                close(serverSockfd);
+                return;
+            }
+        }
+
+        void Send(const char* msg, size_t len)
+        {
+            if (serverSockfd == -1) {
+                printf("[Server] Not setup\n");
+                return;
+            }
+
+            errno = 0;
+            if (sendto(serverSockfd, msg, len, 0, (sockaddr*)&clientAddr, sizeof(clientAddr)) == -1) {
+                printf("[Server] Error sending message: \"%s\"\n", msg);
+                printf("[Server] Error: %d\n", errno);
+                close(serverSockfd);
+                return;
+            }
+        }
+
+        size_t Receive(char* buffer, size_t bufSize) {
+            if (serverSockfd == -1) {
+                printf("[Server] Not setup\n");
+                return 0;
+            }
+
+            socklen_t clientAddrLen = sizeof(clientAddr);
+            int bytesReceived = recvfrom(serverSockfd, buffer, sizeof(buffer), 0, (sockaddr*)&clientAddr, &clientAddrLen);
+            if (bytesReceived == -1) {
+                printf("[Server] Error receiving message\n");
+                printf("[Server] Error: %d\n", errno);
+                return 0;
+            } else {
+                buffer[bytesReceived] = '\0';
+            }
+            return bytesReceived;
+        }
+
+        bool IsSetup()
+        {
+            return serverSockfd >= 0;
+        }
+
+    private:
+        int serverSockfd = -1;
+        sockaddr_in clientAddr = {};
+};
+
+#endif
+
 #ifdef _WIN32
 #include <WinSock2.h>
 #include <winsock.h>

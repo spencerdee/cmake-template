@@ -53,6 +53,4 @@ int main(int argc, char *argv[])
     thread.join();
     printf("[Server] Thread Ended\n");
     return 0;
-
-    
 }

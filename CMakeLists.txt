@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.25)
 include(cmake/globber.cmake)
 
 # TODO: Change this to your project name
-set(ProjectName "ProjectName")
+set(ProjectName "rasping")
 
 # This is your project statement. You should always list languages;
 # Listing the version is nice here since it sets lots of useful variables
@@ -14,13 +14,17 @@ find_package(Threads REQUIRED)
 
 # add library for common code
 set(PATTERNS "*.cpp" "*.h" "*.hpp")
-globber("${PATTERNS}")
+globber("${PATTERNS}" "${CMAKE_SOURCE_DIR}/src/common")
 
-add_library(${ProjectName}-Common STATIC ${SOURCE_FILES})
-target_include_directories(${ProjectName}-Common PUBLIC ${CMAKE_SOURCE_DIR}/src/common)
+add_library(${ProjectName}-Common INTERFACE ${SOURCE_FILES})
+target_include_directories(${ProjectName}-Common INTERFACE ${CMAKE_SOURCE_DIR}/src/common)
 
-# Add main executable
-add_executable(${ProjectName} ${CMAKE_SOURCE_DIR}/src/main.cpp)
-target_link_libraries(${ProjectName} PUBLIC ${ProjectName}-Common Threads::Threads ws2_32)
+# Add server executable
+add_executable(${ProjectName}-server ${CMAKE_SOURCE_DIR}/src/rasping-server/main.cpp)
+target_link_libraries(${ProjectName}-server PUBLIC ${ProjectName}-Common Threads::Threads)
+
+# Add client executable
+add_executable(${ProjectName}-client ${CMAKE_SOURCE_DIR}/src/rasping-client/main.cpp)
+target_link_libraries(${ProjectName}-client PUBLIC ${ProjectName}-Common Threads::Threads)
 
 include(${CMAKE_SOURCE_DIR}/test/CMakeLists.txt)

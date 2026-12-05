@@ -1,6 +1,8 @@
 #ifndef memoryh
 #define memoryh
 
+#ifdef _WIN32
+
 #include <windows.h>
 #include <stdexcept>
 #include <string>
@@ -46,5 +48,7 @@ class FileMemory {
         void* hMapFile;
         void* mem;
 };
+
+#endif
 
 #endif
