@@ -4,8 +4,12 @@
 #include <string>
 #include <stdexcept>
 #include <iostream>
+
+#ifdef _WIN32
 #include <windows.h>
 #include "Memory.h"
+#endif
+
 using namespace std;
 
 /**
@@ -91,6 +95,7 @@ template <class T> class LinkedList {
         int len; // total unfilled nodes
 };
 
+#ifdef _WIN32
 template <class T> 
 struct LinkedListFile : public LinkedList<T> {
     public:
@@ -118,6 +123,7 @@ struct LinkedListFile : public LinkedList<T> {
     protected:
         FileMemory* mem;
 };
+#endif
 
 template <class T> class LinkedListPreallocated : public LinkedList<T> {
     public:
@@ -138,7 +144,7 @@ template <class T> class LinkedListPreallocated : public LinkedList<T> {
             this->memBoundUpper = nodes + sizeof(LinkedListNode<T>) * size;
         }
 
-        ~LinkedListPreallocated<T>() {
+        ~LinkedListPreallocated() {
             free(nodes);
         }
     

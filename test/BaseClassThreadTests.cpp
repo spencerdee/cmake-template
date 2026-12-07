@@ -1,10 +1,10 @@
 #include "gtest/gtest.h"
-#include "BaseClassThread.hpp"
+#include "BaseClassThread.h"
 #include <atomic>
 
 TEST(BaseClassThreadTests, StartStop)
 {
-    static std::atomic<bool> runFlag(false);
+    static std::atomic<bool> runningFlag(true);
     static std::atomic<int> counter{0};
 
     class TestThreadClass
@@ -14,10 +14,10 @@ TEST(BaseClassThreadTests, StartStop)
             ~TestThreadClass() {};
             void Run()
             {
-                while (!runFlag)
+                while (runningFlag)
                 {
                     std::this_thread::sleep_for(std::chrono::milliseconds(10));
-                    counter++;
+                    ++counter;
                 }
             }
     };
@@ -27,7 +27,7 @@ TEST(BaseClassThreadTests, StartStop)
     thread.Start();
 
     std::this_thread::sleep_for(std::chrono::seconds(1));
-    runFlag = true;
+    runningFlag = false;
 
     EXPECT_GE(counter.load(), 99);
 
