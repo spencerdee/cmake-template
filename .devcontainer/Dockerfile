@@ -8,6 +8,7 @@ RUN dnf -y update && dnf -y install \
     cmake \
     ninja-build \
     git \
+    gtest-devel \
     && dnf clean all
 
 # Add any project-specific -devel packages here, e.g.:
