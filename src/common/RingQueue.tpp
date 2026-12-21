@@ -87,7 +87,7 @@ template <typename T>
 inline CountingSemaphore* RingQueue<T>::AddToMultiplexer(SemaphoredMultiplexer *multiplexer)
 {
     CountingSemaphore* insSem = nullptr;
-    if(multiplexer->AddSemaphore(semaphore))
+    if(multiplexer->AddSemaphore(semaphore) == 0)
     {
         insSem = semaphore;
     }

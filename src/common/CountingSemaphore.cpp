@@ -13,8 +13,10 @@ void CountingSemaphore::Signal() {
     semMultAccMtx.lock();
     if (inSempahoreMultiplexer && semaphoreMultiplexer != nullptr) {
         semaphoreMultiplexer->eventQueue->Push(this);
-        std::lock_guard<std::mutex> lock(semaphoreMultiplexer->condMtx);
-        semaphoreMultiplexer->eventAvailable.store(true);
+        {
+            std::lock_guard<std::mutex> lock(semaphoreMultiplexer->condMtx);
+            semaphoreMultiplexer->eventAvailable.store(true);
+        }
         semaphoreMultiplexer->cv.notify_one();
     }
     semMultAccMtx.unlock();

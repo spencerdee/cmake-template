@@ -14,8 +14,8 @@ class SemaphoredMultiplexer
 
         SemaphoredMultiplexer(size_t maxCount);
         ~SemaphoredMultiplexer();
-        bool AddSemaphore(CountingSemaphore* semaphore);
-        bool RemoveSemaphore(CountingSemaphore* semaphore);
+        int AddSemaphore(CountingSemaphore* semaphore);
+        int RemoveSemaphore(CountingSemaphore* semaphore);
         CountingSemaphore* WaitForAny();
 
     private:

@@ -9,6 +9,7 @@ RUN dnf -y update && dnf -y install \
     ninja-build \
     git \
     gtest-devel \
+    gmock-devel \
     && dnf clean all
 
 # Add any project-specific -devel packages here, e.g.:

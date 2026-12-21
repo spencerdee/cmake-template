@@ -24,7 +24,7 @@ SemaphoredMultiplexer::~SemaphoredMultiplexer()
     delete eventQueue;
 };
 
-bool SemaphoredMultiplexer::AddSemaphore(CountingSemaphore* semaphore)
+int SemaphoredMultiplexer::AddSemaphore(CountingSemaphore* semaphore)
 {
     bool result = false;
     rosterMtx.lock();
@@ -43,7 +43,7 @@ bool SemaphoredMultiplexer::AddSemaphore(CountingSemaphore* semaphore)
     return result;
 }
 
-bool SemaphoredMultiplexer::RemoveSemaphore(CountingSemaphore* semaphore)
+int SemaphoredMultiplexer::RemoveSemaphore(CountingSemaphore* semaphore)
 {
     bool result = false;
     rosterMtx.lock();
@@ -70,8 +70,13 @@ bool SemaphoredMultiplexer::RemoveSemaphore(CountingSemaphore* semaphore)
 
 CountingSemaphore* SemaphoredMultiplexer::WaitForAny()
 {
-    CountingSemaphore* result = nullptr;
     std::unique_lock<std::mutex> lock(condMtx);
     cv.wait(lock, [this] { return eventAvailable.load(); });
-    return result;
+    std::optional<CountingSemaphore*> event = eventQueue->Pop();
+    CountingSemaphore* output = nullptr;
+    if (event.has_value())
+    {
+        output = event.value();
+    }
+    return output;
 }
